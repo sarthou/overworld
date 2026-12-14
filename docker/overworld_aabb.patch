@@ -1,0 +1,28 @@
+diff -ru a/src/Engine/Physics/PhysX/Actors/Actor.cpp b/src/Engine/Physics/PhysX/Actors/Actor.cpp
+--- a/src/Engine/Physics/PhysX/Actors/Actor.cpp	2026-12-14 17:20:07.986748212 +0100
++++ b/src/Engine/Physics/PhysX/Actors/Actor.cpp	2026-12-14 17:20:07.998748277 +0100
+@@ -75,7 +75,7 @@
+ 
+   owds::AABB_t Actor::getLocalAABB()
+   {
+-    ::physx::PxBounds3 px_aabb;
++    ::physx::PxBounds3 px_aabb = ::physx::PxBounds3::empty();
+     for(auto& shape : px_shapes_)
+     {
+       ::physx::PxGeometryHolder px_geom = shape->getGeometry();
+diff -ru a/src/SituationAssessor.cpp b/src/SituationAssessor.cpp
+--- a/src/SituationAssessor.cpp	2026-12-14 17:20:07.987748217 +0100
++++ b/src/SituationAssessor.cpp	2026-12-14 17:20:11.966769971 +0100
+@@ -248,6 +248,12 @@
+     auto agents = humans;
+     agents.insert(robots.begin(), robots.end());
+ 
++    // Refresh the world-frame AABBs used by isOnTopOf / isInContainer: since the
++    // move to the PhysX engine nothing calls Entity::setAabb any more.
++    for(auto& object : objects)
++      if(object.second->isLocated())
++        object.second->setAabb(engine_->world.getAABB(object.second->worldId()));
++
+     facts_calculator_.computeObjectsFacts(objects, true);
+ 
+     if(is_robot_)
