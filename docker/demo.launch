@@ -1,0 +1,22 @@
+<launch>
+  <!-- Headless Overworld demo: robot Eve (tutorial URDF), Ontologenius without its GUI,
+       and Overworld with the tutorial configuration (physics simulation off). -->
+  <arg name="robot_x" default="0.0"/>
+  <arg name="robot_y" default="0.0"/>
+
+  <param name="robot_description" textfile="$(find overworld)/models/eve.urdf"/>
+  <node name="joint_state_publisher" pkg="joint_state_publisher" type="joint_state_publisher"/>
+  <node name="robot_state_publisher" pkg="robot_state_publisher" type="robot_state_publisher"/>
+  <node name="map_to_base" pkg="tf2_ros" type="static_transform_publisher"
+        args="$(arg robot_x) $(arg robot_y) 0 0 0 0 map base_link"/>
+
+  <node name="ontologenius_core" pkg="ontologenius" type="ontologenius_multi" output="screen"
+        args="--root eve -l en -i none -c $(find overworld)/config/ontologenius.yaml -d false
+              $(find overworld)/ontologies/adream_building.owl
+              $(find overworld)/ontologies/Tutorials/eve.owl
+              $(find overworld)/ontologies/Tutorials/steve.owl
+              $(find common_ground_ontology)/CG_root.owl"/>
+
+  <node name="overworld" pkg="overworld" type="overworld_node" output="screen"
+        args="-c $(find overworld)/config/tuto.yaml -s false"/>
+</launch>
